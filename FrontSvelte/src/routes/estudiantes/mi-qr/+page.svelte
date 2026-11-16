@@ -965,10 +965,6 @@
 
     /* MODAL QR */
 
-.modal {
-    position: relative;
-}
-
     .modal-fondo {
         position: fixed;
         inset: 0;
