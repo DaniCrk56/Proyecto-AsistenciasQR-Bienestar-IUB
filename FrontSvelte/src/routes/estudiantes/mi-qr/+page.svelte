@@ -987,7 +987,7 @@
     overflow-y: auto;
     background: white;
     border-radius: 22px;
-    padding: 28px;
+    padding: 65px 20px 28px;
     box-shadow: 0 20px 60px rgba(0,0,0,.25);
     animation: entradaQRAbajo .35s ease both;
 }
@@ -1008,25 +1008,25 @@
     }
 
     .boton-cerrar {
-    position: sticky;
-    top: 0;
-    margin-left: auto;
-    display: block;
-    z-index: 10;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 20;
 
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     border: none;
     border-radius: 50%;
     background: #edf0f5;
     color: #142044;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 900;
     cursor: pointer;
-    transition: .2s;
 }
-
     .boton-cerrar:hover {
         background: #f5ca24;
         transform: rotate(90deg);
