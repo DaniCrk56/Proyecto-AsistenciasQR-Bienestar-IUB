@@ -979,17 +979,18 @@
         animation: aparecerModal .25s ease both;
     }
 
-    .modal-qr {
-        width: 100%;
-        max-width: 460px;
-        max-height: 95vh;
-        overflow-y: auto;
-        background: white;
-        border-radius: 22px;
-        padding: 28px;
-        box-shadow: 0 20px 60px rgba(0,0,0,.25);
-        animation: entradaQRAbajo .35s ease both;
-    }
+.modal-qr {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    max-height: 95vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    animation: entradaQRAbajo .35s ease both;
+}
 
     .modal-cabecera {
         display: flex;
@@ -1007,9 +1008,10 @@
     }
 
     .boton-cerrar {
-    position: absolute;
-    top: 15px;
-    right: 15px;
+    position: sticky;
+    top: 0;
+    margin-left: auto;
+    display: block;
     z-index: 10;
 
     width: 36px;
