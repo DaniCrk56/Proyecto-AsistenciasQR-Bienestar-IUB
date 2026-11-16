@@ -965,6 +965,10 @@
 
     /* MODAL QR */
 
+.modal {
+    position: relative;
+}
+
     .modal-fondo {
         position: fixed;
         inset: 0;
@@ -1007,18 +1011,23 @@
     }
 
     .boton-cerrar {
-        width: 36px;
-        height: 36px;
-        flex-shrink: 0;
-        border: none;
-        border-radius: 50%;
-        background: #edf0f5;
-        color: #142044;
-        font-size: 17px;
-        font-weight: 900;
-        cursor: pointer;
-        transition: .2s;
-    }
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 10;
+
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: #edf0f5;
+    color: #142044;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: .2s;
+}
 
     .boton-cerrar:hover {
         background: #f5ca24;
