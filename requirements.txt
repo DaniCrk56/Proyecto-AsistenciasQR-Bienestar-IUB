@@ -1,3 +1,4 @@
+
 fastapi
 uvicorn
 psycopg2-binary
@@ -5,3 +6,5 @@ python-dotenv
 pydantic
 python-jose[cryptography]
 python-multipart
+openpyxl
+reportlab
