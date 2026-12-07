@@ -160,50 +160,52 @@
         return true;
     }
 
-    async function consultarReporte() {
-        mensajeReporte = '';
-        errorReporte = false;
 
-        if (!validarFechas()) return;
+async function consultarReporte() {
+    mensajeReporte = '';
+    errorReporte = false;
 
-        cargandoReporte = true;
+    if (!validarFechas()) return;
 
-        try {
-            const token = obtenerToken();
-            const parametros = obtenerParametrosReporte();
+    cargandoReporte = true;
 
-            const respuesta = await fetch(
-                `${URL_BASE}/reportes/asistencias${parametros ? '?' + parametros : ''}`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': 'Bearer ' + token
-                    }
+    try {
+        const token = obtenerToken();
+        const parametros = obtenerParametrosReporte();
+
+        const respuesta = await fetch(
+            `${URL_BASE}/reportes/asistencias${parametros ? '?' + parametros : ''}`,
+            {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token
                 }
-            );
-
-            const datos = await respuesta.json();
-
-            if (!respuesta.ok) {
-                throw new Error(
-                    datos.detail || 'No se pudo consultar el reporte.'
-                );
             }
+        );
 
-            reportes = Array.isArray(datos) ? datos : [];
+        const datos = await respuesta.json();
 
-            mensajeReporte = reportes.length
-                ? `Se encontraron ${reportes.length} registros.`
-                : 'No se encontraron registros con los filtros seleccionados.';
-
-        } catch (error) {
-            reportes = [];
-            mensajeReporte = error.message || 'Error al consultar el reporte.';
-            errorReporte = true;
-        } finally {
-            cargandoReporte = false;
+        if (!respuesta.ok) {
+            throw new Error(
+                datos.detail || 'No se pudo consultar el reporte.'
+            );
         }
+
+        reportes = datos.resultados || [];
+
+        mensajeReporte = reportes.length
+            ? `Se encontraron ${datos.total_registros || reportes.length} registros.`
+            : 'No se encontraron registros con los filtros seleccionados.';
+
+    } catch (error) {
+        reportes = [];
+        mensajeReporte = error.message || 'Error al consultar el reporte.';
+        errorReporte = true;
+    } finally {
+        cargandoReporte = false;
     }
+}
+
 
     function limpiarFiltrosReporte() {
         filtrosReporte = {
