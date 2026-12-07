@@ -27,20 +27,27 @@ class ReporteRepository:
                     cat.nombre AS categoria,
                     act.fecha,
                     CASE
-                        WHEN COUNT(asi.id) > 0 THEN 'Asistió'
+                        WHEN EXISTS (
+                            SELECT 1
+                            FROM asistencia asi
+                            WHERE asi.id_inscripcion = i.id
+                            AND asi.estado = TRUE
+                        )
+                        THEN 'Asistió'
                         ELSE 'No asistió'
-                    END AS estado_asistencia,
-                    COUNT(i.id) AS total_inscripciones
+                    END AS estado_asistencia
+
                 FROM inscripcion i
+
                 INNER JOIN usuario u
                     ON i.id_usuario = u.id
+
                 INNER JOIN actividad act
                     ON i.id_actividad = act.id
+
                 LEFT JOIN categoria_actividad cat
                     ON act.id_categoria = cat.id
-                LEFT JOIN asistencia asi
-                    ON asi.id_inscripcion = i.id
-                    AND asi.estado = TRUE
+
                 WHERE i.estado = TRUE
                 AND u.estado = TRUE
                 AND act.estado = TRUE
@@ -65,15 +72,6 @@ class ReporteRepository:
                 parametros.append(fecha_fin)
 
             consulta += """
-                GROUP BY
-                    i.id,
-                    u.nombres,
-                    u.apellidos,
-                    u.numero_documento,
-                    u.correo_institucional,
-                    act.nombre,
-                    cat.nombre,
-                    act.fecha
                 ORDER BY act.fecha DESC, act.nombre ASC;
             """
 
@@ -84,4 +82,3 @@ class ReporteRepository:
         finally:
             cursor.close()
             conn.close()
-
