@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     rutas_roles,
+    rutas_reportes,
     rutas_usuarios,
     rutas_modulos,
     rutas_modulo_rol,
@@ -45,6 +46,7 @@ app.include_router(rutas_actividades.router)
 app.include_router(ruta_inscripcion.router)
 app.include_router(ruta_asistencia.router)
 app.include_router(rutas_auth.router)
+app.include_router(rutas_reportes.router)
 
 @app.get("/")
 def home():
