@@ -1,4 +1,3 @@
-
 fastapi
 uvicorn
 psycopg2-binary
@@ -8,3 +7,6 @@ python-jose[cryptography]
 python-multipart
 openpyxl
 reportlab
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib
