@@ -1,3 +1,4 @@
+
 import os
 import json
 import secrets
@@ -63,19 +64,86 @@ def obtener_configuracion_google():
     }, redirect_uri
 
 
-def guardar_estado(estado):
+def guardar_estado(estado, code_verifier):
     db = Database()
     conn = db.get_connection()
 
     if not conn:
-        raise HTTPException(status_code=500, detail="No se pudo conectar con la base de datos.")
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo conectar con la base de datos."
+        )
 
     cursor = conn.cursor()
 
     try:
         cursor.execute(
-            "INSERT INTO gmail_oauth_state (estado) VALUES (%s)",
+            """
+            INSERT INTO gmail_oauth_state (estado, code_verifier)
+            VALUES (%s, %s)
+            """,
+            (estado, code_verifier)
+        )
+        conn.commit()
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def obtener_code_verifier(estado):
+    db = Database()
+    conn = db.get_connection()
+
+    if not conn:
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo conectar con la base de datos."
+        )
+
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            """
+            SELECT id, code_verifier
+            FROM gmail_oauth_state
+            WHERE estado = %s
+            AND creado > CURRENT_TIMESTAMP - INTERVAL '10 minutes'
+            """,
             (estado,)
+        )
+
+        resultado = cursor.fetchone()
+
+        if not resultado:
+            raise HTTPException(
+                status_code=400,
+                detail="El estado de autorización no es válido o ha expirado."
+            )
+
+        return resultado["id"], resultado["code_verifier"]
+
+    finally:
+        cursor.close()
+        conn.close()
+
+
+def eliminar_estado(id_estado):
+    db = Database()
+    conn = db.get_connection()
+
+    if not conn:
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo conectar con la base de datos."
+        )
+
+    cursor = conn.cursor()
+
+    try:
+        cursor.execute(
+            "DELETE FROM gmail_oauth_state WHERE id = %s",
+            (id_estado,)
         )
         conn.commit()
     finally:
@@ -88,21 +156,28 @@ def guardar_token(token_json):
     conn = db.get_connection()
 
     if not conn:
-        raise HTTPException(status_code=500, detail="No se pudo conectar con la base de datos.")
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo conectar con la base de datos."
+        )
 
     cursor = conn.cursor()
 
     try:
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO gmail_oauth_tokens (id, token_json, actualizado)
             VALUES (1, %s, CURRENT_TIMESTAMP)
             ON CONFLICT (id)
             DO UPDATE SET
                 token_json = EXCLUDED.token_json,
                 actualizado = CURRENT_TIMESTAMP
-        """, (token_json,))
+            """,
+            (token_json,)
+        )
 
         conn.commit()
+
     finally:
         cursor.close()
         conn.close()
@@ -113,19 +188,26 @@ def obtener_token():
     conn = db.get_connection()
 
     if not conn:
-        raise HTTPException(status_code=500, detail="No se pudo conectar con la base de datos.")
+        raise HTTPException(
+            status_code=500,
+            detail="No se pudo conectar con la base de datos."
+        )
 
     cursor = conn.cursor()
 
     try:
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT token_json
             FROM gmail_oauth_tokens
             WHERE id = 1
-        """)
+            """
+        )
 
         resultado = cursor.fetchone()
+
         return resultado["token_json"] if resultado else None
+
     finally:
         cursor.close()
         conn.close()
@@ -209,6 +291,7 @@ def crear_pdf(datos):
     )
 
     estilos = getSampleStyleSheet()
+
     contenido = [
         Paragraph(
             "<b>INSTITUCIÓN UNIVERSITARIA DE BARRANQUILLA</b>",
@@ -274,7 +357,6 @@ def autorizar_gmail(administrador=Depends(validar_administrador)):
     configuracion, redirect_uri = obtener_configuracion_google()
 
     estado = secrets.token_urlsafe(32)
-    guardar_estado(estado)
 
     flow = Flow.from_client_config(
         configuracion,
@@ -289,6 +371,9 @@ def autorizar_gmail(administrador=Depends(validar_administrador)):
         include_granted_scopes="true",
         prompt="consent"
     )
+
+    # Guardamos también el code_verifier que Google necesita
+    guardar_estado(estado, flow.code_verifier)
 
     return {
         "mensaje": "Abre la siguiente dirección para autorizar el envío de correos.",
@@ -315,55 +400,29 @@ def callback_gmail(
             detail="No se recibió el código o el estado de autorización."
         )
 
-    db = Database()
-    conn = db.get_connection()
-
-    if not conn:
-        raise HTTPException(status_code=500, detail="No se pudo conectar con la base de datos.")
-
-    cursor = conn.cursor()
-
-    try:
-        cursor.execute("""
-            SELECT id
-            FROM gmail_oauth_state
-            WHERE estado = %s
-            AND creado > CURRENT_TIMESTAMP - INTERVAL '10 minutes'
-        """, (state,))
-
-        resultado = cursor.fetchone()
-
-        if not resultado:
-            raise HTTPException(
-                status_code=400,
-                detail="El estado de autorización no es válido o ha expirado."
-            )
-
-        cursor.execute(
-            "DELETE FROM gmail_oauth_state WHERE id = %s",
-            (resultado["id"],)
-        )
-        conn.commit()
-    finally:
-        cursor.close()
-        conn.close()
+    id_estado, code_verifier = obtener_code_verifier(state)
 
     configuracion, redirect_uri = obtener_configuracion_google()
 
+    # Recuperamos el code_verifier guardado al generar el enlace
     flow = Flow.from_client_config(
         configuracion,
         scopes=SCOPES,
-        state=state
+        state=state,
+        code_verifier=code_verifier
     )
 
     flow.redirect_uri = redirect_uri
 
     try:
         flow.fetch_token(authorization_response=str(request.url))
-    except Exception:
+
+    except Exception as error:
+        print(f"Error OAuth Google: {error}")
+
         raise HTTPException(
             status_code=400,
-            detail="No se pudo completar la autorización de Google. Intenta autorizar nuevamente."
+            detail="No se pudo completar la autorización de Google. Revisa la configuración OAuth e intenta nuevamente."
         )
 
     credenciales = flow.credentials
@@ -375,6 +434,7 @@ def callback_gmail(
         )
 
     guardar_token(credenciales.to_json())
+    eliminar_estado(id_estado)
 
     return {
         "mensaje": "¡Gmail quedó autorizado correctamente! Ya puedes enviar los reportes desde el sistema."
@@ -438,6 +498,7 @@ def enviar_reporte_gmail(
         mensaje = EmailMessage()
         mensaje["To"] = solicitud.correo_destino
         mensaje["Subject"] = "Reporte de asistencia - Bienestar IUB"
+
         mensaje.set_content(
             "Cordial saludo.\n\n"
             "Adjuntamos el reporte de asistencia generado desde el sistema "
@@ -492,8 +553,11 @@ def enviar_reporte_gmail(
 
     except HTTPException:
         raise
+
     except Exception as error:
+        print(f"Error enviando reporte por Gmail: {error}")
+
         raise HTTPException(
             status_code=500,
-            detail=f"No se pudo enviar el correo: {str(error)}"
+            detail="No se pudo enviar el correo. Revisa la configuración y los registros del servidor."
         )
