@@ -1,4 +1,3 @@
-
 <script>
     import { onMount } from 'svelte';
 
@@ -6,18 +5,19 @@
     let eventos = [];
     let cargandoEventos = false;
     let mensajeEventos = '';
-let estadisticas = {
-    total_eventos: 0,
-    eventos_activos: 0,
-    estudiantes_inscritos: 0,
-    total_asistencias: 0
-};
 
-let cargandoEstadisticas = false;
-let mensajeEstadisticas = '';
+    let estadisticas = {
+        total_eventos: 0,
+        eventos_activos: 0,
+        estudiantes_inscritos: 0,
+        total_asistencias: 0
+    };
+
+    let cargandoEstadisticas = false;
+    let mensajeEstadisticas = '';
 
     let asistencias = [];
-let mostrarConfirmacion = false;
+    let mostrarConfirmacion = false;
     let cargandoAsistencias = false;
     let mensajeAsistencias = '';
     let idEventoSeleccionado = '';
@@ -41,16 +41,16 @@ let mostrarConfirmacion = false;
 
     let guardandoActividad = false;
 
-let mostrarModalEdicion = false;
-let eventoEditando = null;
-let guardandoEdicion = false;
-let mensajeEdicion = '';
-let errorEdicion = false;
+    let mostrarModalEdicion = false;
+    let eventoEditando = null;
+    let guardandoEdicion = false;
+    let mensajeEdicion = '';
+    let errorEdicion = false;
 
-let mostrarConfirmacionEliminar = false;
-let eventoEliminar = null;
-let eliminandoEvento = false;
-let mensajeEliminar = '';
+    let mostrarConfirmacionEliminar = false;
+    let eventoEliminar = null;
+    let eliminandoEvento = false;
+    let mensajeEliminar = '';
 
     let mensajeActividad = '';
     let errorActividad = false;
@@ -67,30 +67,33 @@ let mensajeEliminar = '';
         id_estado_actividad: ''
     };
 
-let actividadEditada = {
-    nombre: '',
-    descripcion: '',
-    fecha: '',
-    hora_inicio: '',
-    hora_fin: '',
-    cupo_maximo: '',
-    id_lugar: '',
-    id_categoria: '',
-    id_estado_actividad: '',
-    id_responsable: null
-};
+    let actividadEditada = {
+        nombre: '',
+        descripcion: '',
+        fecha: '',
+        hora_inicio: '',
+        hora_fin: '',
+        cupo_maximo: '',
+        id_lugar: '',
+        id_categoria: '',
+        id_estado_actividad: '',
+        id_responsable: null
+    };
 
     const URL_BASE = 'https://proyecto-asistenciasqr-bienestar-iub.onrender.com';
 
+    // OPCIONES DEL MENÚ
     let opciones = [
         { id: 'inicio', nombre: 'Panel principal', icono: '⌂' },
         { id: 'crear', nombre: 'Crear evento', icono: '＋' },
         { id: 'eventos', nombre: 'Gestionar eventos', icono: '▦' },
         { id: 'scanner', nombre: 'Escanear QR', icono: '▣' },
         { id: 'asistencia', nombre: 'Asistencias', icono: '☷' },
+        { id: 'estadisticas', nombre: 'Estadísticas', icono: '▥' },
         { id: 'perfil', nombre: 'Mi perfil', icono: '♙' }
     ];
 
+    // CARGAR USUARIO
     function cargarUsuario() {
         const usuarioGuardado = localStorage.getItem('usuario');
 
@@ -99,48 +102,48 @@ let actividadEditada = {
         }
     }
 
+    // CARGAR ESTADÍSTICAS DEL PANEL PRINCIPAL
+    async function cargarEstadisticas() {
+        cargandoEstadisticas = true;
+        mensajeEstadisticas = '';
 
-async function cargarEstadisticas() {
-    cargandoEstadisticas = true;
-    mensajeEstadisticas = '';
+        try {
+            const token = localStorage.getItem('token');
 
-    try {
-        const token = localStorage.getItem('token');
-
-        const respuesta = await fetch(
-            URL_BASE + '/actividades/estadisticas/panel',
-            {
-                method: 'GET',
-                headers: {
-                    'Authorization': 'Bearer ' + token
+            const respuesta = await fetch(
+                URL_BASE + '/actividades/estadisticas/panel',
+                {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
                 }
-            }
-        );
-
-        const datos = await respuesta.json();
-
-        if (!respuesta.ok) {
-            throw new Error(
-                datos.detail || 'No se pudieron cargar las estadísticas.'
             );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    datos.detail || 'No se pudieron cargar las estadísticas.'
+                );
+            }
+
+            estadisticas = datos;
+
+        } catch (error) {
+            mensajeEstadisticas =
+                error.message || 'Error al consultar las estadísticas.';
         }
 
-        estadisticas = datos;
-
-    } catch (error) {
-        mensajeEstadisticas =
-            error.message || 'Error al consultar las estadísticas.';
+        cargandoEstadisticas = false;
     }
 
-    cargandoEstadisticas = false;
-}
-
-
     onMount(() => {
-    cargarUsuario();
-    cargarEstadisticas();
-});
+        cargarUsuario();
+        cargarEstadisticas();
+    });
 
+    // CAMBIAR SECCIÓN
     function cambiarSeccion(seccion) {
         seccionActual = seccion;
 
@@ -157,145 +160,150 @@ async function cargarEstadisticas() {
         }
     }
 
-function abrirEdicion(evento) {
-    eventoEditando = evento;
+    // ABRIR EDICIÓN
+    function abrirEdicion(evento) {
+        eventoEditando = evento;
 
-    actividadEditada = {
-        nombre: evento.nombre || '',
-        descripcion: evento.descripcion || '',
-        fecha: evento.fecha ? String(evento.fecha).substring(0, 10) : '',
-        hora_inicio: evento.hora_inicio ? String(evento.hora_inicio).substring(0, 5) : '',
-        hora_fin: evento.hora_fin ? String(evento.hora_fin).substring(0, 5) : '',
-        cupo_maximo: evento.cupo_maximo,
-        id_lugar: evento.id_lugar,
-        id_categoria: evento.id_categoria,
-        id_estado_actividad: evento.id_estado_actividad,
-        id_responsable: evento.id_responsable ?? null
-    };
+        actividadEditada = {
+            nombre: evento.nombre || '',
+            descripcion: evento.descripcion || '',
+            fecha: evento.fecha ? String(evento.fecha).substring(0, 10) : '',
+            hora_inicio: evento.hora_inicio ? String(evento.hora_inicio).substring(0, 5) : '',
+            hora_fin: evento.hora_fin ? String(evento.hora_fin).substring(0, 5) : '',
+            cupo_maximo: evento.cupo_maximo,
+            id_lugar: evento.id_lugar,
+            id_categoria: evento.id_categoria,
+            id_estado_actividad: evento.id_estado_actividad,
+            id_responsable: evento.id_responsable ?? null
+        };
 
-    mensajeEdicion = '';
-    errorEdicion = false;
-    mostrarModalEdicion = true;
+        mensajeEdicion = '';
+        errorEdicion = false;
+        mostrarModalEdicion = true;
 
-    if (lugares.length === 0 || categorias.length === 0 || estados.length === 0) {
-        cargarOpciones();
-    }
-}
-
-function cerrarEdicion() {
-    mostrarModalEdicion = false;
-    eventoEditando = null;
-    mensajeEdicion = '';
-}
-
-async function guardarEdicion() {
-    if (!eventoEditando) return;
-
-    guardandoEdicion = true;
-    mensajeEdicion = '';
-    errorEdicion = false;
-
-    const token = localStorage.getItem('token');
-
-    const datos = {
-        nombre: actividadEditada.nombre,
-        descripcion: actividadEditada.descripcion,
-        fecha: actividadEditada.fecha,
-        hora_inicio: actividadEditada.hora_inicio,
-        hora_fin: actividadEditada.hora_fin,
-        cupo_maximo: Number(actividadEditada.cupo_maximo),
-        id_lugar: Number(actividadEditada.id_lugar),
-        id_categoria: Number(actividadEditada.id_categoria),
-        id_estado_actividad: Number(actividadEditada.id_estado_actividad),
-        id_responsable: actividadEditada.id_responsable
-    };
-
-    try {
-        const respuesta = await fetch(`${URL_BASE}/actividades/${eventoEditando.id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify(datos)
-        });
-
-        const resultado = await respuesta.json();
-
-        if (!respuesta.ok) {
-            throw new Error(resultado.detail || 'No se pudo actualizar el evento');
+        if (lugares.length === 0 || categorias.length === 0 || estados.length === 0) {
+            cargarOpciones();
         }
-
-        mensajeEdicion = 'Evento actualizado correctamente';
-        await cargarEventos();
-
-        setTimeout(() => {
-            cerrarEdicion();
-        }, 1000);
-
-    } catch (error) {
-        errorEdicion = true;
-        mensajeEdicion = error.message;
-    } finally {
-        guardandoEdicion = false;
     }
-}
 
-function confirmarEliminar(evento) {
-    eventoEliminar = evento;
-    mensajeEliminar = '';
-    mostrarConfirmacionEliminar = true;
-}
+    function cerrarEdicion() {
+        mostrarModalEdicion = false;
+        eventoEditando = null;
+        mensajeEdicion = '';
+    }
 
-function cancelarEliminar() {
-    mostrarConfirmacionEliminar = false;
-    eventoEliminar = null;
-    mensajeEliminar = '';
-}
+    // GUARDAR EDICIÓN
+    async function guardarEdicion() {
+        if (!eventoEditando) return;
 
-async function eliminarEvento() {
-    if (!eventoEliminar) return;
+        guardandoEdicion = true;
+        mensajeEdicion = '';
+        errorEdicion = false;
 
-    eliminandoEvento = true;
-    mensajeEliminar = '';
+        const token = localStorage.getItem('token');
 
-    const token = localStorage.getItem('token');
+        const datos = {
+            nombre: actividadEditada.nombre,
+            descripcion: actividadEditada.descripcion,
+            fecha: actividadEditada.fecha,
+            hora_inicio: actividadEditada.hora_inicio,
+            hora_fin: actividadEditada.hora_fin,
+            cupo_maximo: Number(actividadEditada.cupo_maximo),
+            id_lugar: Number(actividadEditada.id_lugar),
+            id_categoria: Number(actividadEditada.id_categoria),
+            id_estado_actividad: Number(actividadEditada.id_estado_actividad),
+            id_responsable: actividadEditada.id_responsable
+        };
 
-    try {
-        const respuesta = await fetch(`${URL_BASE}/actividades/${eventoEliminar.id}`, {
-            method: 'DELETE',
-            headers: {
-                'Authorization': `Bearer ${token}`
+        try {
+            const respuesta = await fetch(`${URL_BASE}/actividades/${eventoEditando.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(datos)
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.detail || 'No se pudo actualizar el evento');
             }
-        });
 
-        const resultado = await respuesta.json();
+            mensajeEdicion = 'Evento actualizado correctamente';
+            await cargarEventos();
 
-        if (!respuesta.ok) {
-            throw new Error(resultado.detail || 'No se pudo eliminar el evento');
+            setTimeout(() => {
+                cerrarEdicion();
+            }, 1000);
+
+        } catch (error) {
+            errorEdicion = true;
+            mensajeEdicion = error.message;
+        } finally {
+            guardandoEdicion = false;
         }
-
-        await cargarEventos();
-        cancelarEliminar();
-
-    } catch (error) {
-        mensajeEliminar = error.message;
-    } finally {
-        eliminandoEvento = false;
     }
-}
 
-function cerrarSesion() {
-    mostrarConfirmacion = false;
-    localStorage.removeItem('usuario');
-    localStorage.removeItem('token');
-    window.location.href = '/';
-}
+    // ELIMINAR EVENTO
+    function confirmarEliminar(evento) {
+        eventoEliminar = evento;
+        mensajeEliminar = '';
+        mostrarConfirmacionEliminar = true;
+    }
 
-function cancelarCierre() {
-    mostrarConfirmacion = false;
-}
+    function cancelarEliminar() {
+        mostrarConfirmacionEliminar = false;
+        eventoEliminar = null;
+        mensajeEliminar = '';
+    }
 
+    async function eliminarEvento() {
+        if (!eventoEliminar) return;
+
+        eliminandoEvento = true;
+        mensajeEliminar = '';
+
+        const token = localStorage.getItem('token');
+
+        try {
+            const respuesta = await fetch(`${URL_BASE}/actividades/${eventoEliminar.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.detail || 'No se pudo eliminar el evento');
+            }
+
+            await cargarEventos();
+            cancelarEliminar();
+
+        } catch (error) {
+            mensajeEliminar = error.message;
+        } finally {
+            eliminandoEvento = false;
+        }
+    }
+
+    // CERRAR SESIÓN
+    function cerrarSesion() {
+        mostrarConfirmacion = false;
+        localStorage.removeItem('usuario');
+        localStorage.removeItem('token');
+        window.location.href = '/';
+    }
+
+    function cancelarCierre() {
+        mostrarConfirmacion = false;
+    }
+
+    // CARGAR LUGARES, CATEGORÍAS Y ESTADOS
     async function cargarOpciones() {
         cargandoOpciones = true;
         mensajeOpciones = '';
@@ -324,6 +332,7 @@ function cancelarCierre() {
         cargandoOpciones = false;
     }
 
+    // CARGAR EVENTOS
     async function cargarEventos() {
         cargandoEventos = true;
         mensajeEventos = '';
@@ -344,6 +353,7 @@ function cancelarCierre() {
         cargandoEventos = false;
     }
 
+    // CARGAR ASISTENCIAS
     async function cargarAsistencias(idEvento) {
         if (!idEvento) {
             asistencias = [];
@@ -386,68 +396,68 @@ function cancelarCierre() {
         cargandoAsistencias = false;
     }
 
-    
-async function crearActividad(evento) {
-    evento.preventDefault();
+    // CREAR ACTIVIDAD
+    async function crearActividad(evento) {
+        evento.preventDefault();
 
-    mensajeActividad = '';
-    errorActividad = false;
-    guardandoActividad = true;
+        mensajeActividad = '';
+        errorActividad = false;
+        guardandoActividad = true;
 
-    const token = localStorage.getItem('token');
+        const token = localStorage.getItem('token');
 
-    try {
-        const respuesta = await fetch(URL_BASE + '/actividades/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`
-            },
-            body: JSON.stringify({
-                nombre: nuevaActividad.nombre,
-                descripcion: nuevaActividad.descripcion,
-                fecha: nuevaActividad.fecha,
-                hora_inicio: nuevaActividad.hora_inicio,
-                hora_fin: nuevaActividad.hora_fin,
-                cupo_maximo: Number(nuevaActividad.cupo_maximo),
-                id_lugar: Number(nuevaActividad.id_lugar),
-                id_categoria: Number(nuevaActividad.id_categoria),
-                id_estado_actividad: Number(nuevaActividad.id_estado_actividad)
-            })
-        });
+        try {
+            const respuesta = await fetch(URL_BASE + '/actividades/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    nombre: nuevaActividad.nombre,
+                    descripcion: nuevaActividad.descripcion,
+                    fecha: nuevaActividad.fecha,
+                    hora_inicio: nuevaActividad.hora_inicio,
+                    hora_fin: nuevaActividad.hora_fin,
+                    cupo_maximo: Number(nuevaActividad.cupo_maximo),
+                    id_lugar: Number(nuevaActividad.id_lugar),
+                    id_categoria: Number(nuevaActividad.id_categoria),
+                    id_estado_actividad: Number(nuevaActividad.id_estado_actividad)
+                })
+            });
 
-        const datos = await respuesta.json();
+            const datos = await respuesta.json();
 
-        if (!respuesta.ok) {
-            throw new Error(datos.detail || 'No se pudo registrar el evento.');
+            if (!respuesta.ok) {
+                throw new Error(datos.detail || 'No se pudo registrar el evento.');
+            }
+
+            mensajeActividad = '¡Evento registrado correctamente!';
+
+            await cargarEventos();
+
+            nuevaActividad = {
+                nombre: '',
+                descripcion: '',
+                fecha: '',
+                hora_inicio: '',
+                hora_fin: '',
+                cupo_maximo: '',
+                id_lugar: '',
+                id_categoria: '',
+                id_estado_actividad: ''
+            };
+
+        } catch (error) {
+            errorActividad = true;
+            mensajeActividad =
+                error.message || 'Ocurrió un error al registrar el evento.';
         }
 
-        mensajeActividad = '¡Evento registrado correctamente!';
-
-        await cargarEventos();
-
-        nuevaActividad = {
-            nombre: '',
-            descripcion: '',
-            fecha: '',
-            hora_inicio: '',
-            hora_fin: '',
-            cupo_maximo: '',
-            id_lugar: '',
-            id_categoria: '',
-            id_estado_actividad: ''
-        };
-
-    } catch (error) {
-        errorActividad = true;
-        mensajeActividad =
-            error.message || 'Ocurrió un error al registrar el evento.';
+        guardandoActividad = false;
     }
 
-    guardandoActividad = false;
-}
-
-
+    // ABRIR ESCÁNER
     function abrirScanner(evento) {
         window.location.href = '/admin/scanner?id_evento=' + evento.id;
     }
@@ -519,6 +529,8 @@ async function crearActividad(evento) {
                         Escanear QR
                     {:else if seccionActual === 'asistencia'}
                         Asistencias
+                    {:else if seccionActual === 'estadisticas'}
+                        Estadísticas
                     {:else}
                         Mi perfil
                     {/if}
@@ -541,51 +553,49 @@ async function crearActividad(evento) {
                 <div class="bienvenida-icono">✦</div>
             </section>
 
-           
-<section class="estadisticas">
+            <section class="estadisticas">
 
-    <article class="estadistica">
-        <div class="estadistica-icono azul">▦</div>
-        <span>Total de eventos</span>
-        <h2>
-            {cargandoEstadisticas ? '...' : estadisticas.total_eventos}
-        </h2>
-        <small>Eventos registrados</small>
-    </article>
+                <article class="estadistica">
+                    <div class="estadistica-icono azul">▦</div>
+                    <span>Total de eventos</span>
+                    <h2>
+                        {cargandoEstadisticas ? '...' : estadisticas.total_eventos}
+                    </h2>
+                    <small>Eventos registrados</small>
+                </article>
 
-    <article class="estadistica">
-        <div class="estadistica-icono verde">✓</div>
-        <span>Eventos activos</span>
-        <h2>
-            {cargandoEstadisticas ? '...' : estadisticas.eventos_activos}
-        </h2>
-        <small>Disponibles actualmente</small>
-    </article>
+                <article class="estadistica">
+                    <div class="estadistica-icono verde">✓</div>
+                    <span>Eventos activos</span>
+                    <h2>
+                        {cargandoEstadisticas ? '...' : estadisticas.eventos_activos}
+                    </h2>
+                    <small>Disponibles actualmente</small>
+                </article>
 
-    <article class="estadistica">
-        <div class="estadistica-icono amarillo">♙</div>
-        <span>Estudiantes inscritos</span>
-        <h2>
-            {cargandoEstadisticas ? '...' : estadisticas.estudiantes_inscritos}
-        </h2>
-        <small>Inscripciones registradas</small>
-    </article>
+                <article class="estadistica">
+                    <div class="estadistica-icono amarillo">♙</div>
+                    <span>Estudiantes inscritos</span>
+                    <h2>
+                        {cargandoEstadisticas ? '...' : estadisticas.estudiantes_inscritos}
+                    </h2>
+                    <small>Inscripciones registradas</small>
+                </article>
 
-    <article class="estadistica">
-        <div class="estadistica-icono morado">▣</div>
-        <span>Asistencias</span>
-        <h2>
-            {cargandoEstadisticas ? '...' : estadisticas.total_asistencias}
-        </h2>
-        <small>Asistencias registradas</small>
-    </article>
+                <article class="estadistica">
+                    <div class="estadistica-icono morado">▣</div>
+                    <span>Asistencias</span>
+                    <h2>
+                        {cargandoEstadisticas ? '...' : estadisticas.total_asistencias}
+                    </h2>
+                    <small>Asistencias registradas</small>
+                </article>
 
-</section>
+            </section>
 
-{#if mensajeEstadisticas}
-    <p class="error-mensaje">{mensajeEstadisticas}</p>
-{/if}
-
+            {#if mensajeEstadisticas}
+                <p class="error-mensaje">{mensajeEstadisticas}</p>
+            {/if}
 
             <section class="seccion">
                 <div class="encabezado-seccion">
@@ -617,6 +627,29 @@ async function crearActividad(evento) {
                         <span class="flecha">→</span>
                     </button>
                 </div>
+            </section>
+
+        {:else if seccionActual === 'estadisticas'}
+
+            <!-- NUEVA SECCIÓN: DASHBOARD DE POWER BI -->
+            <section class="seccion-estadisticas">
+
+                <div class="encabezado-seccion">
+                    <h2>Estadísticas de Bienestar Universitario</h2>
+                    <p>
+                        Consulta los indicadores, inscripciones y asistencias
+                        de las actividades universitarias.
+                    </p>
+                </div>
+
+                <div class="contenedor-powerbi">
+                    <iframe
+                        title="Dashboard Bienestar IUB"
+                        src="https://app.powerbi.com/view?r=eyJrIjoiMmQyMGVhYzktZDkwYi00MDBkLWIzZmYtZjVjYThkY2IwNTUzIiwidCI6IjFlOWFhYmU4LTY3ZjgtNGYxYy1hMzI5LWE3NTRlOTI0OTlhZSIsImMiOjR9"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+
             </section>
 
         {:else if seccionActual === 'scanner'}
@@ -802,21 +835,23 @@ async function crearActividad(evento) {
                                         Estado:
                                         {evento.estado ? 'Activo' : 'Inactivo'}
                                     </p>
-<div class="acciones-evento">
-    <button
-        class="btn-editar"
-        onclick={() => abrirEdicion(evento)}
-    >
-        Editar
-    </button>
 
-    <button
-        class="btn-eliminar"
-        onclick={() => confirmarEliminar(evento)}
-    >
-        Eliminar
-    </button>
-</div>
+                                    <div class="acciones-evento">
+                                        <button
+                                            class="btn-editar"
+                                            onclick={() => abrirEdicion(evento)}
+                                        >
+                                            Editar
+                                        </button>
+
+                                        <button
+                                            class="btn-eliminar"
+                                            onclick={() => confirmarEliminar(evento)}
+                                        >
+                                            Eliminar
+                                        </button>
+                                    </div>
+
                                 </div>
                             </article>
                         {/each}
@@ -872,10 +907,10 @@ async function crearActividad(evento) {
 
                 </div>
 
-           <button class="boton-cerrar-sesion" onclick={() => mostrarConfirmacion = true}>
-    <span>↪</span>
-    Cerrar sesión
-</button>
+                <button class="boton-cerrar-sesion" onclick={() => mostrarConfirmacion = true}>
+                    <span>↪</span>
+                    Cerrar sesión
+                </button>
 
             </section>
 
@@ -999,184 +1034,183 @@ async function crearActividad(evento) {
         {/if}
 
     </main>
-{#if mostrarConfirmacion}
-    <div class="modal-fondo">
-        <div class="modal-confirmacion">
-            <div class="modal-icono">↪</div>
 
-            <h2>¿Deseas cerrar sesión?</h2>
+    {#if mostrarConfirmacion}
+        <div class="modal-fondo">
+            <div class="modal-confirmacion">
+                <div class="modal-icono">↪</div>
 
-            <p>
-                Tu sesión se cerrará y tendrás que iniciar sesión nuevamente
-                para acceder al sistema.
-            </p>
+                <h2>¿Deseas cerrar sesión?</h2>
 
-            <div class="modal-botones">
-                <button class="boton-cancelar" onclick={cancelarCierre}>
-                    Cancelar
-                </button>
+                <p>
+                    Tu sesión se cerrará y tendrás que iniciar sesión nuevamente
+                    para acceder al sistema.
+                </p>
 
-                <button class="boton-confirmar" onclick={cerrarSesion}>
-                    Cerrar sesión
-                </button>
+                <div class="modal-botones">
+                    <button class="boton-cancelar" onclick={cancelarCierre}>
+                        Cancelar
+                    </button>
+
+                    <button class="boton-confirmar" onclick={cerrarSesion}>
+                        Cerrar sesión
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
-{/if}
+    {/if}
 
-{#if mostrarModalEdicion}
-    <div class="modal-fondo">
-        <div class="modal-contenido modal-edicion">
-            <h2>Editar evento</h2>
-            <p>Modifica la información de la actividad.</p>
+    {#if mostrarModalEdicion}
+        <div class="modal-fondo">
+            <div class="modal-contenido modal-edicion">
+                <h2>Editar evento</h2>
+                <p>Modifica la información de la actividad.</p>
 
-            <form onsubmit={(e) => {
-                e.preventDefault();
-                guardarEdicion();
-            }}>
-                <label>Nombre del evento</label>
-                <input
-                    type="text"
-                    bind:value={actividadEditada.nombre}
-                    required
-                />
+                <form onsubmit={(e) => {
+                    e.preventDefault();
+                    guardarEdicion();
+                }}>
+                    <label>Nombre del evento</label>
+                    <input
+                        type="text"
+                        bind:value={actividadEditada.nombre}
+                        required
+                    />
 
-                <label>Descripción</label>
-                <textarea
-                    bind:value={actividadEditada.descripcion}
-                    rows="3"
-                ></textarea>
+                    <label>Descripción</label>
+                    <textarea
+                        bind:value={actividadEditada.descripcion}
+                        rows="3"
+                    ></textarea>
 
-                <label>Fecha</label>
-                <input
-                    type="date"
-                    bind:value={actividadEditada.fecha}
-                    required
-                />
+                    <label>Fecha</label>
+                    <input
+                        type="date"
+                        bind:value={actividadEditada.fecha}
+                        required
+                    />
 
-                <div class="campos-horario">
-                    <div>
-                        <label>Hora de inicio</label>
-                        <input
-                            type="time"
-                            bind:value={actividadEditada.hora_inicio}
-                            required
-                        />
+                    <div class="campos-horario">
+                        <div>
+                            <label>Hora de inicio</label>
+                            <input
+                                type="time"
+                                bind:value={actividadEditada.hora_inicio}
+                                required
+                            />
+                        </div>
+
+                        <div>
+                            <label>Hora de finalización</label>
+                            <input
+                                type="time"
+                                bind:value={actividadEditada.hora_fin}
+                                required
+                            />
+                        </div>
                     </div>
 
-                    <div>
-                        <label>Hora de finalización</label>
-                        <input
-                            type="time"
-                            bind:value={actividadEditada.hora_fin}
-                            required
-                        />
+                    <label>Cupo máximo</label>
+                    <input
+                        type="number"
+                        min="1"
+                        bind:value={actividadEditada.cupo_maximo}
+                        required
+                    />
+
+                    <label>Lugar</label>
+                    <select bind:value={actividadEditada.id_lugar} required>
+                        <option value="">Selecciona un lugar</option>
+                        {#each lugares as lugar}
+                            <option value={lugar.id}>{lugar.nombre}</option>
+                        {/each}
+                    </select>
+
+                    <label>Categoría</label>
+                    <select bind:value={actividadEditada.id_categoria} required>
+                        <option value="">Selecciona una categoría</option>
+                        {#each categorias as categoria}
+                            <option value={categoria.id}>{categoria.nombre}</option>
+                        {/each}
+                    </select>
+
+                    <label>Estado de la actividad</label>
+                    <select bind:value={actividadEditada.id_estado_actividad} required>
+                        <option value="">Selecciona un estado</option>
+                        {#each estados as estado}
+                            <option value={estado.id}>{estado.nombre}</option>
+                        {/each}
+                    </select>
+
+                    {#if mensajeEdicion}
+                        <p class:error-mensaje={errorEdicion}>
+                            {mensajeEdicion}
+                        </p>
+                    {/if}
+
+                    <div class="botones-modal">
+                        <button
+                            type="button"
+                            class="btn-cancelar"
+                            onclick={cerrarEdicion}
+                            disabled={guardandoEdicion}
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn-guardar"
+                            disabled={guardandoEdicion}
+                        >
+                            {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
+                        </button>
                     </div>
-                </div>
+                </form>
+            </div>
+        </div>
+    {/if}
 
-                <label>Cupo máximo</label>
-                <input
-                    type="number"
-                    min="1"
-                    bind:value={actividadEditada.cupo_maximo}
-                    required
-                />
+    {#if mostrarConfirmacionEliminar}
+        <div class="modal-fondo">
+            <div class="modal-contenido modal-confirmacion">
+                <h2>Eliminar evento</h2>
 
-                <label>Lugar</label>
-                <select bind:value={actividadEditada.id_lugar} required>
-                    <option value="">Selecciona un lugar</option>
-                    {#each lugares as lugar}
-                        <option value={lugar.id}>{lugar.nombre}</option>
-                    {/each}
-                </select>
+                <p>
+                    ¿Estás seguro de que deseas eliminar
+                    <strong>{eventoEliminar?.nombre}</strong>?
+                </p>
 
-                <label>Categoría</label>
-                <select bind:value={actividadEditada.id_categoria} required>
-                    <option value="">Selecciona una categoría</option>
-                    {#each categorias as categoria}
-                        <option value={categoria.id}>{categoria.nombre}</option>
-                    {/each}
-                </select>
+                <p>Esta acción desactivará el evento y dejará de aparecer en la lista.</p>
 
-                <label>Estado de la actividad</label>
-                <select bind:value={actividadEditada.id_estado_actividad} required>
-                    <option value="">Selecciona un estado</option>
-                    {#each estados as estado}
-                        <option value={estado.id}>{estado.nombre}</option>
-                    {/each}
-                </select>
-
-                {#if mensajeEdicion}
-                    <p class:error-mensaje={errorEdicion}>
-                        {mensajeEdicion}
-                    </p>
+                {#if mensajeEliminar}
+                    <p class="error-mensaje">{mensajeEliminar}</p>
                 {/if}
 
                 <div class="botones-modal">
                     <button
                         type="button"
                         class="btn-cancelar"
-                        onclick={cerrarEdicion}
-                        disabled={guardandoEdicion}
+                        onclick={cancelarEliminar}
+                        disabled={eliminandoEvento}
                     >
                         Cancelar
                     </button>
 
                     <button
-                        type="submit"
-                        class="btn-guardar"
-                        disabled={guardandoEdicion}
+                        type="button"
+                        class="btn-eliminar"
+                        onclick={eliminarEvento}
+                        disabled={eliminandoEvento}
                     >
-                        {guardandoEdicion ? 'Guardando...' : 'Guardar cambios'}
+                        {eliminandoEvento ? 'Eliminando...' : 'Sí, eliminar'}
                     </button>
                 </div>
-            </form>
-        </div>
-    </div>
-{/if}
-
-{#if mostrarConfirmacionEliminar}
-    <div class="modal-fondo">
-        <div class="modal-contenido modal-confirmacion">
-            <h2>Eliminar evento</h2>
-
-            <p>
-                ¿Estás seguro de que deseas eliminar
-                <strong>{eventoEliminar?.nombre}</strong>?
-            </p>
-
-            <p>Esta acción desactivará el evento y dejará de aparecer en la lista.</p>
-
-            {#if mensajeEliminar}
-                <p class="error-mensaje">{mensajeEliminar}</p>
-            {/if}
-
-            <div class="botones-modal">
-                <button
-                    type="button"
-                    class="btn-cancelar"
-                    onclick={cancelarEliminar}
-                    disabled={eliminandoEvento}
-                >
-                    Cancelar
-                </button>
-
-                <button
-                    type="button"
-                    class="btn-eliminar"
-                    onclick={eliminarEvento}
-                    disabled={eliminandoEvento}
-                >
-                    {eliminandoEvento ? 'Eliminando...' : 'Sí, eliminar'}
-                </button>
             </div>
         </div>
-    </div>
-{/if}
-
+    {/if}
 
 </div>
-
 
 <style>
     :global(*) {
@@ -1817,6 +1851,29 @@ async function crearActividad(evento) {
         font-weight: 1000;
     }
 
+    /* DASHBOARD POWER BI */
+
+    .seccion-estadisticas {
+        width: 100%;
+    }
+
+    .contenedor-powerbi {
+        width: 100%;
+        height: 750px;
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px #15264a10;
+        border: 1px solid #e9edf5;
+    }
+
+    .contenedor-powerbi iframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: block;
+    }
+
     /* MODALES GENERALES */
 
     .modal-fondo {
@@ -1881,52 +1938,52 @@ async function crearActividad(evento) {
         margin: 10px 0;
     }
 
- /* BOTONES DEL MODAL DE ELIMINAR */
+    /* BOTONES DEL MODAL DE ELIMINAR */
 
-.modal-confirmacion .botones-modal {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 25px;
-}
+    .modal-confirmacion .botones-modal {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 25px;
+    }
 
-.modal-confirmacion .botones-modal button {
-    flex: 1;
-    padding: 13px 18px;
-    border: none;
-    border-radius: 11px;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 1000;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
+    .modal-confirmacion .botones-modal button {
+        flex: 1;
+        padding: 13px 18px;
+        border: none;
+        border-radius: 11px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 1000;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
 
-.modal-confirmacion .btn-cancelar {
-    background: #edf1f7;
-    color: #596781;
-}
+    .modal-confirmacion .btn-cancelar {
+        background: #edf1f7;
+        color: #596781;
+    }
 
-.modal-confirmacion .btn-cancelar:hover {
-    background: #dfe5ef;
-    transform: translateY(-2px);
-}
+    .modal-confirmacion .btn-cancelar:hover {
+        background: #dfe5ef;
+        transform: translateY(-2px);
+    }
 
-.modal-confirmacion .btn-eliminar {
-    background: #dc3545;
-    color: white;
-}
+    .modal-confirmacion .btn-eliminar {
+        background: #dc3545;
+        color: white;
+    }
 
-.modal-confirmacion .btn-eliminar:hover {
-    background: #b02a37;
-    transform: translateY(-2px);
-}
+    .modal-confirmacion .btn-eliminar:hover {
+        background: #b02a37;
+        transform: translateY(-2px);
+    }
 
-.modal-confirmacion .botones-modal button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-}
+    .modal-confirmacion .botones-modal button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
 
     .modal-botones {
         display: flex;
@@ -2220,6 +2277,10 @@ async function crearActividad(evento) {
         .bienvenida-icono {
             display: none;
         }
+
+        .contenedor-powerbi {
+            height: 750px;
+        }
     }
 
     @media (max-width: 600px) {
@@ -2261,4 +2322,3 @@ async function crearActividad(evento) {
         }
     }
 </style>
-
