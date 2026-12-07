@@ -249,13 +249,9 @@ def crear_excel(datos):
     hoja.merge_cells("A1:H1")
     hoja.merge_cells("A2:H2")
 
-    for celda in hoja[1]:
+    for fila in [1, 2]:
+        celda = hoja.cell(row=fila, column=1)
         celda.font = Font(bold=True, color="FFFFFF", size=14)
-        celda.fill = PatternFill("solid", fgColor="007F86")
-        celda.alignment = Alignment(horizontal="center")
-
-    for celda in hoja[2]:
-        celda.font = Font(bold=True, color="FFFFFF", size=12)
         celda.fill = PatternFill("solid", fgColor="007F86")
         celda.alignment = Alignment(horizontal="center")
 
@@ -263,19 +259,23 @@ def crear_excel(datos):
         celda.font = Font(bold=True, color="FFFFFF")
         celda.fill = PatternFill("solid", fgColor="007F86")
         celda.alignment = Alignment(horizontal="center")
+        
+    for numero_columna in range(1, hoja.max_column + 1):
+        letra = hoja.cell(row=4, column=numero_columna).column_letter
 
-    for columna in hoja.columns:
-        letra = columna[0].column_letter
-        hoja.column_dimensions[letra].width = min(
-            max(max(len(str(c.value or "")) for c in columna) + 3, 15),
-            35
+        ancho = max(
+            len(str(hoja.cell(row=fila, column=numero_columna).value or ""))
+            for fila in range(4, hoja.max_row + 1)
         )
+
+        hoja.column_dimensions[letra].width = min(max(ancho + 3, 15), 35)
 
     archivo = BytesIO()
     libro.save(archivo)
     archivo.seek(0)
 
     return archivo.read()
+
 
 
 def crear_pdf(datos):
