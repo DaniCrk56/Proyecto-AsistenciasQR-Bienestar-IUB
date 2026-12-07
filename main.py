@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 
 from app.api import (
+    rutas_gmail,
     rutas_roles,
     rutas_reportes,
     rutas_usuarios,
@@ -47,6 +48,7 @@ app.include_router(ruta_inscripcion.router)
 app.include_router(ruta_asistencia.router)
 app.include_router(rutas_auth.router)
 app.include_router(rutas_reportes.router)
+app.include_router(rutas_gmail.router)
 
 @app.get("/")
 def home():
