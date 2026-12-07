@@ -1,0 +1,7 @@
+node_modules/
+.svelte-kit/
+build/
+dist/
+android/.gradle/
+android/build/
+android/app/build/

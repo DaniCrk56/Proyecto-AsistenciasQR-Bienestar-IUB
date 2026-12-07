@@ -1,12 +1,20 @@
-
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
-import adapter from '@sveltejs/adapter-node';
+import adapterNode from '@sveltejs/adapter-node';
+import adapterStatic from '@sveltejs/adapter-static';
+
+const esCapacitor = process.env.CAPACITOR_BUILD === 'true';
 
 export default defineConfig({
     plugins: [
         sveltekit({
-            adapter: adapter()
+            adapter: esCapacitor
+                ? adapterStatic({
+                    pages: 'dist',
+                    assets: 'dist',
+                    fallback: 'index.html'
+                })
+                : adapterNode()
         })
     ],
     server: {
