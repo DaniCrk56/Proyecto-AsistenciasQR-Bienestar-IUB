@@ -2,6 +2,9 @@
 <script>
     import { onMount } from 'svelte';
     import QRCode from 'qrcode';
+import { Capacitor } from '@capacitor/core';
+    import { Filesystem, Directory } from '@capacitor/filesystem';
+    import { Share } from '@capacitor/share';
 
     const URL_BASE = 'https://proyecto-asistenciasqr-bienestar-iub.onrender.com';
 
@@ -92,19 +95,60 @@
         mensaje = '';
     }
 
-    function descargarQR() {
-        if (!qrImagen || !inscripcionSeleccionada) {
-            mensaje = 'El código QR todavía no está disponible.';
-            return;
+   async function descargarQR() {
+    if (!qrImagen || !inscripcionSeleccionada) {
+        mensaje = 'El código QR todavía no está disponible.';
+        return;
+    }
+
+    try {
+        const nombreArchivo = `QR-Inscripcion-${inscripcionSeleccionada.id}.png`;
+
+        if (Capacitor.isNativePlatform()) {
+
+            // Android: preparar la imagen para guardarla o compartirla.
+            const archivoBase64 = qrImagen.split(',')[1];
+
+            if (!archivoBase64) {
+                throw new Error('No se pudo preparar la imagen del código QR.');
+            }
+
+            const archivoGuardado = await Filesystem.writeFile({
+                path: nombreArchivo,
+                data: archivoBase64,
+                directory: Directory.Cache,
+                recursive: true
+            });
+
+            await Share.share({
+                title: 'Código QR - Bienestar IUB',
+                text: `Código QR de ${inscripcionSeleccionada.nombre_evento || 'mi inscripción'}.`,
+                url: archivoGuardado.uri,
+                dialogTitle: 'Guardar o compartir código QR'
+            });
+
+            mensaje = 'Código QR preparado. Selecciona dónde guardarlo o compartirlo.';
+
+        } else {
+
+            // Web: conservar la descarga que ya funcionaba.
+            const enlace = document.createElement('a');
+
+            enlace.href = qrImagen;
+            enlace.download = nombreArchivo;
+
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
+
+            mensaje = 'Tu código QR se descargó correctamente.';
         }
 
-        const enlace = document.createElement('a');
-        enlace.href = qrImagen;
-        enlace.download = `QR-Inscripcion-${inscripcionSeleccionada.id}.png`;
-        enlace.click();
-
-        mensaje = 'Tu código QR se descargó correctamente.';
+    } catch (error) {
+        console.error('Error descargando el código QR:', error);
+        mensaje = error.message || 'No fue posible guardar el código QR.';
     }
+}
 
     function formatoFecha(fecha) {
         if (!fecha) return 'Fecha no disponible';
