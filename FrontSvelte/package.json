@@ -1,3 +1,4 @@
+
 {
   "name": "proyecto-frbienestar",
   "private": true,
@@ -20,11 +21,14 @@
     "vite": "^8.3.0"
   },
   "dependencies": {
-"@capacitor/android": "^9.1.0",
-"@capacitor/core": "^9.1.0",
-"@capacitor/filesystem": "^9.0.0",
-"@capacitor/share": "^9.0.2"
-},
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "html5-qrcode": "^2.3.8",
+    "qrcode": "^1.5.4",
+    "swiper": "^14.4.0"
+  },
   "imports": {
     "#lib": "./src/lib/index.js",
     "#lib/*": "./src/lib/*"
