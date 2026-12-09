@@ -30,7 +30,7 @@ jobs:
 
       - name: Instalar dependencias
         working-directory: FrontSvelte
-        run: npm ci
+        run: npm install
 
       - name: Construir aplicación
         working-directory: FrontSvelte
