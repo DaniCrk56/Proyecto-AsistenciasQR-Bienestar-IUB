@@ -1,6 +1,9 @@
 
 <script>
     import { onMount } from 'svelte';
+    import { Capacitor } from '@capacitor/core';
+    import { Filesystem, Directory } from '@capacitor/filesystem';
+    import { Share } from '@capacitor/share';
 
     const URL_BASE = 'https://proyecto-asistenciasqr-bienestar-iub.onrender.com';
 
@@ -260,21 +263,64 @@ async function consultarReporte() {
             }
 
             const archivo = await respuesta.blob();
-            const url = window.URL.createObjectURL(archivo);
-            const enlace = document.createElement('a');
-
-            enlace.href = url;
-            enlace.download = esPDF
+            const nombreArchivo = esPDF
                 ? 'Reporte_Asistencias_IUB.pdf'
                 : 'Reporte_Asistencias_IUB.xlsx';
 
-            document.body.appendChild(enlace);
-            enlace.click();
-            enlace.remove();
+            if (Capacitor.isNativePlatform()) {
+                // Android WebView no descarga de forma fiable mediante un enlace Blob.
+                // Guardamos el archivo en caché y abrimos el menú nativo para compartirlo o guardarlo.
+                const archivoBase64 = await new Promise((resolve, reject) => {
+                    const lector = new FileReader();
 
-            window.URL.revokeObjectURL(url);
+                    lector.onloadend = () => {
+                        const resultado = lector.result;
 
-            mensajeReporte = `Reporte ${esPDF ? 'PDF' : 'Excel'} descargado correctamente.`;
+                        if (typeof resultado !== 'string') {
+                            reject(new Error('No se pudo preparar el archivo para Android.'));
+                            return;
+                        }
+
+                        resolve(resultado.split(',')[1]);
+                    };
+
+                    lector.onerror = () => reject(
+                        new Error('No se pudo leer el archivo generado.')
+                    );
+
+                    lector.readAsDataURL(archivo);
+                });
+
+                const archivoGuardado = await Filesystem.writeFile({
+                    path: nombreArchivo,
+                    data: archivoBase64,
+                    directory: Directory.Cache,
+                    recursive: true
+                });
+
+                await Share.share({
+                    title: `Reporte ${esPDF ? 'PDF' : 'Excel'} - Bienestar IUB`,
+                    text: 'Reporte de asistencias generado desde Bienestar IUB.',
+                    url: archivoGuardado.uri,
+                    dialogTitle: 'Guardar o compartir reporte'
+                });
+
+                mensajeReporte = 'Reporte generado. Selecciona dónde guardarlo o compartirlo.';
+            } else {
+                // En la versión web se conserva la descarga habitual.
+                const url = window.URL.createObjectURL(archivo);
+                const enlace = document.createElement('a');
+
+                enlace.href = url;
+                enlace.download = nombreArchivo;
+                document.body.appendChild(enlace);
+                enlace.click();
+                enlace.remove();
+
+                window.URL.revokeObjectURL(url);
+
+                mensajeReporte = `Reporte ${esPDF ? 'PDF' : 'Excel'} descargado correctamente.`;
+            }
 
         } catch (error) {
             mensajeReporte = error.message || 'Error al descargar el reporte.';
