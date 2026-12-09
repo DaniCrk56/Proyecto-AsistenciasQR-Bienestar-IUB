@@ -1,24 +1,142 @@
-# 📌 Sistema de Gestión de Asistencias y Eventos - Bienestar IUB
+# Sistema de Gestión de Eventos y Asistencia QR – Bienestar IUB
 
-Backend desarrollado con **FastAPI** y **PostgreSQL** para la gestión integral de actividades, inscripciones de usuarios mediante códigos QR y validación de asistencias, implementando estrictos estándares de arquitectura limpia y seguridad de datos.
+Sistema web desarrollado para gestionar eventos institucionales y controlar la asistencia de los participantes mediante códigos QR.
 
----
+## Descripción
 
-## 🚀 Tecnologías y Herramientas
+La aplicación permite administrar eventos, gestionar inscripciones, validar asistencias mediante códigos QR y consultar reportes y estadísticas. También cuenta con una versión móvil para facilitar el acceso al sistema.
 
-* **Framework:** FastAPI (Python)
-* **Servidor ASGI:** Uvicorn
-* **Base de Datos:** PostgreSQL (Neon DB)
-* **Conexión SQL:** `psycopg2` con consultas parametrizadas anti-inyección SQL.
+## Tecnologías utilizadas
 
----
+**Frontend**
+- SvelteKit
+- JavaScript
+- HTML y CSS
 
-## 🏛️ Arquitectura del Proyecto
+**Backend**
+- Python
+- FastAPI
+- Uvicorn
 
-El proyecto está estructurado bajo el **Patrón Repositorio** y el principio de **Separación de Responsabilidades (SoC)**:
+**Base de datos**
+- PostgreSQL
+- Neon
+
+**Otras herramientas**
+- Power BI
+- Gmail API
+- Capacitor
+- Render
+
+## Funcionalidades
+
+- Inicio de sesión y control de acceso por roles.
+- Gestión y consulta de eventos.
+- Inscripción de participantes.
+- Generación y lectura de códigos QR.
+- Registro y consulta de asistencias.
+- Generación de reportes en PDF y Excel.
+- Envío de reportes por correo electrónico.
+- Visualización de estadísticas mediante Power BI.
+- Aplicación móvil para dispositivos Android.
+
+## Estructura del repositorio
 
 ```text
-app/
-├── core/             # Configuración centralizada de base de datos
-├── models/           # Definición de entidades / modelos de dominio
-└── repositories/     # Capa de acceso a datos (CRUDs independientes por tabla)
+Proyecto-AsistenciasQR-Bienestar-IUB/
+│
+├── app/                         # Backend FastAPI
+│   ├── api/                     # Rutas y endpoints
+│   ├── core/                    # Configuración y utilidades
+│   ├── models/                  # Modelos
+│   └── repositories/            # Acceso a datos
+│
+├── FrontSvelte/                 # Aplicación frontend
+│
+├── Proyecto-BaseDeDatosAuxiliar/
+│
+├── main.py                      # Punto de entrada de FastAPI
+├── requirements.txt             # Dependencias del backend
+├── config.txt                   # Configuración del proyecto
+└── README.md
+```
+
+## Instalación y ejecución
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/DaniCrk56/Proyecto-AsistenciasQR-Bienestar-IUB.git
+cd Proyecto-AsistenciasQR-Bienestar-IUB
+```
+
+### 2. Configurar el backend
+
+Crear y activar un entorno virtual:
+
+```bash
+python -m venv venv
+```
+
+En Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Instalar las dependencias:
+
+```bash
+pip install -r requirements.txt
+```
+
+Iniciar el servidor:
+
+```bash
+uvicorn main:app --reload
+```
+
+La documentación interactiva de la API estará disponible en:
+
+http://127.0.0.1:8000/docs
+
+### 3. Configurar el frontend
+
+Ingresar a la carpeta:
+
+```bash
+cd FrontSvelte
+```
+
+Instalar dependencias:
+
+```bash
+npm install
+```
+
+Iniciar el entorno de desarrollo:
+
+```bash
+npm run dev
+```
+
+## Aplicación desplegada
+
+- **Frontend:** https://bienestar-gestiondeeventos.onrender.com
+- **Backend:** https://proyecto-asistenciasqr-bienestar-iub.onrender.com
+- **Documentación API:** https://proyecto-asistenciasqr-bienestar-iub.onrender.com/docs
+
+## Reportes y estadísticas
+
+El sistema incorpora herramientas para consultar información de eventos, inscripciones y asistencias. Los reportes pueden generarse en PDF y Excel, y las estadísticas se visualizan mediante Power BI.
+
+## Aplicación móvil
+
+El proyecto cuenta con una versión Android desarrollada mediante Capacitor, que permite acceder a las funcionalidades compatibles desde dispositivos móviles.
+
+## Autor
+
+**Daniel David Delgado Mariotta**
+
+Proyecto académico desarrollado para la Institución Universitaria de Barranquilla (IUB).
+
