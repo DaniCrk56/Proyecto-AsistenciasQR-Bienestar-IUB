@@ -123,7 +123,7 @@ npm run dev
 ## Aplicación desplegada
 
 - **Frontend:** https://bienestar-gestiondeeventos.onrender.com
-- **Backend:** https://proyecto-asistenciasqr-bienestar-iub.onrender.com
+- **Backend:** https://proyecto-asistenciasqr-bienestar-iub.onrender.com/docs
 - **Documentación API:** https://proyecto-asistenciasqr-bienestar-iub.onrender.com/docs
 
 ## Reportes y estadísticas
